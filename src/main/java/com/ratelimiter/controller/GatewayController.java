@@ -1,5 +1,11 @@
 package com.ratelimiter.controller;
 
+// Logger represents the logger that records application messages.
+
+//LoggerFactory creates a logger for a particular Java class.
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.ratelimiter.model.ApiErrorResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +19,9 @@ import com.ratelimiter.service.RateLimiterService;
 
 @RestController
 public class GatewayController {
+
+        private static final Logger logger =
+        LoggerFactory.getLogger(GatewayController.class);
 
     private RateLimiterService rateLimiterService;
     private CircuitBreakerService circuitBreakerService;
@@ -107,8 +116,17 @@ private String backendBaseUrl;
 
         } catch (Exception e) {
 
+    // Record the Backend failure in the Circuit Breaker
     circuitBreakerService.recordFailure();
 
+    // Log the actual exception for debugging
+    logger.error(
+            "Backend request failed for clientId={}",
+            clientId,
+            e
+    );
+
+    // Return a safe error response to the client
     ApiErrorResponse errorResponse =
             new ApiErrorResponse(
                     503,
